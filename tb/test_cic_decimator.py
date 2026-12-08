@@ -26,11 +26,6 @@ THE SOFTWARE.
 from myhdl import *
 import os
 
-try:
-    from queue import Queue
-except ImportError:
-    from Queue import Queue
-
 import numpy as np
 import math
 
@@ -97,28 +92,26 @@ def bench():
     output_tvalid = Signal(bool(0))
 
     # sources and sinks
-    input_source_queue = Queue()
     input_source_pause = Signal(bool(0))
-    output_sink_queue = Queue()
     output_sink_pause = Signal(bool(0))
     
-    input_source = axis_ep.AXIStreamSource(clk,
-                                           rst,
-                                           tdata=input_tdata,
-                                           tvalid=input_tvalid,
-                                           tready=input_tready,
-                                           fifo=input_source_queue,
-                                           pause=input_source_pause,
-                                           name='input_source')
+    input_source = axis_ep.AXIStreamSource()
+    input_source_logic = input_source.create_logic(clk,
+                                                   rst,
+                                                   tdata=input_tdata,
+                                                   tvalid=input_tvalid,
+                                                   tready=input_tready,
+                                                   pause=input_source_pause,
+                                                   name='input_source')
 
-    output_sink = axis_ep.AXIStreamSink(clk,
-                                        rst,
-                                        tdata=output_tdata,
-                                        tvalid=output_tvalid,
-                                        tready=output_tready,
-                                        fifo=output_sink_queue,
-                                        pause=output_sink_pause,
-                                        name='output_sink')
+    output_sink = axis_ep.AXIStreamSink()
+    output_sink_logic = output_sink.create_logic(clk,
+                                                 rst,
+                                                 tdata=output_tdata,
+                                                 tvalid=output_tvalid,
+                                                 tready=output_tready,
+                                                 pause=output_sink_pause,
+                                                 name='output_sink')
 
     # DUT
     dut = dut_cic_decimator(clk,
@@ -161,7 +154,7 @@ def bench():
         test_frame = axis_ep.AXIStreamFrame()
         test_frame.data = y + [0]*10
 
-        input_source_queue.put(test_frame)
+        input_source.send(test_frame)
         
         yield clk.posedge
         yield clk.posedge
@@ -173,8 +166,8 @@ def bench():
 
         lst = []
 
-        while not output_sink_queue.empty():
-            lst += output_sink_queue.get(False).data
+        while not output_sink.empty():
+            lst += output_sink.recv().data
 
         print(lst)
         print(ref)
@@ -198,7 +191,7 @@ def bench():
         test_frame = axis_ep.AXIStreamFrame()
         test_frame.data = y + [0]*10
         
-        input_source_queue.put(test_frame)
+        input_source.send(test_frame)
         
         yield clk.posedge
         yield clk.posedge
@@ -210,8 +203,8 @@ def bench():
 
         lst = []
 
-        while not output_sink_queue.empty():
-            lst += output_sink_queue.get(False).data
+        while not output_sink.empty():
+            lst += output_sink.recv().data
 
         print(lst)
         print(ref)
@@ -235,7 +228,7 @@ def bench():
         test_frame = axis_ep.AXIStreamFrame()
         test_frame.data = y + [0]*10
         
-        input_source_queue.put(test_frame)
+        input_source.send(test_frame)
         
         yield clk.posedge
         yield clk.posedge
@@ -252,8 +245,8 @@ def bench():
 
         lst = []
 
-        while not output_sink_queue.empty():
-            lst += output_sink_queue.get(False).data
+        while not output_sink.empty():
+            lst += output_sink.recv().data
 
         print(lst)
         print(ref)
@@ -277,7 +270,7 @@ def bench():
         test_frame = axis_ep.AXIStreamFrame()
         test_frame.data = y + [0]*10
         
-        input_source_queue.put(test_frame)
+        input_source.send(test_frame)
         
         yield clk.posedge
         yield clk.posedge
@@ -294,8 +287,8 @@ def bench():
 
         lst = []
 
-        while not output_sink_queue.empty():
-            lst += output_sink_queue.get(False).data
+        while not output_sink.empty():
+            lst += output_sink.recv().data
 
         print(lst)
         print(ref)
@@ -326,7 +319,7 @@ def bench():
         test_frame = axis_ep.AXIStreamFrame()
         test_frame.data = list(map(int, ys)) + [0]*10
 
-        input_source_queue.put(test_frame)
+        input_source.send(test_frame)
         
         yield clk.posedge
         yield clk.posedge
@@ -338,8 +331,8 @@ def bench():
 
         lst = []
 
-        while not output_sink_queue.empty():
-            lst += output_sink_queue.get(False).data
+        while not output_sink.empty():
+            lst += output_sink.recv().data
 
         print(lst)
         print(ref)
@@ -374,7 +367,7 @@ def bench():
         test_frame = axis_ep.AXIStreamFrame()
         test_frame.data = list(map(int, ys)) + [0]*10
         
-        input_source_queue.put(test_frame)
+        input_source.send(test_frame)
         
         yield clk.posedge
         yield clk.posedge
@@ -386,8 +379,8 @@ def bench():
 
         lst = []
 
-        while not output_sink_queue.empty():
-            lst += output_sink_queue.get(False).data
+        while not output_sink.empty():
+            lst += output_sink.recv().data
 
         print(lst)
         print(ref)
@@ -421,7 +414,7 @@ def bench():
         test_frame = axis_ep.AXIStreamFrame()
         test_frame.data = list(map(int, ys)) + [0]*10
         
-        input_source_queue.put(test_frame)
+        input_source.send(test_frame)
         
         yield clk.posedge
         yield clk.posedge
@@ -433,8 +426,8 @@ def bench():
 
         lst = []
 
-        while not output_sink_queue.empty():
-            lst += output_sink_queue.get(False).data
+        while not output_sink.empty():
+            lst += output_sink.recv().data
 
         print(lst)
         print(ref)
