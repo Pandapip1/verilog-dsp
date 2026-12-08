@@ -130,9 +130,11 @@ generate
 for (k = 0; k < N; k = k + 1) begin : comb
     reg [REG_WIDTH-1:0] delay_reg[M-1:0];
 
+    integer j;
+
     initial begin
-        for (i = 0; i < M; i = i + 1) begin
-            delay_reg[i] <= 0;
+        for (j = 0; j < M; j = j + 1) begin
+            delay_reg[j] <= 0;
         end
     end
 
